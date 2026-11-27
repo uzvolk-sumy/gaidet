@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор декларації ШІ (GAIDeT) · СумДУ</title>
+<meta name="description" content="Генератор декларації про використання генеративного штучного інтелекту за таксономією GAIDeT для Сумського державного університету.">
+<style>
+  :root {
+    --navy: #0d2b52;
+    --navy-2: #163d6e;
+    --accent: #1f7a8c;
+    --accent-soft: #e3f1f4;
+    --warn: #9a5b00;
+    --warn-soft: #fff4e0;
+    --ink: #1b2430;
+    --muted: #5b6676;
+    --line: #d9dee5;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  header.top {
+    background: var(--navy); color: #fff; padding: 22px 0 26px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .brand { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+  .badge-test { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #f2c14e; color: #3a2a00; font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; }
+  header h1 { margin: 6px 0 6px; font-size: 28px; line-height: 1.2; font-weight: 700; }
+  header p.lead { margin: 0; max-width: 760px; opacity: .9; }
+  .lang-switch { display: flex; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; overflow: hidden; }
+  .lang-switch button { background: transparent; color: #fff; border: 0; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--navy); font-weight: 600; }
+
+  main.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 24px; padding-top: 24px; padding-bottom: 48px; align-items: start; }
+  @media (max-width: 980px) { main.wrap { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 14px; align-items: center; justify-content: center; flex: none; }
+  .card .hint { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .field > span, .legend { font-weight: 600; font-size: 14px; }
+  .field small { color: var(--muted); font-size: 12.5px; }
+  input[type=text], input[type=date], select, textarea {
+    font: inherit; color: inherit; padding: 8px 10px; border: 1px solid #b9c2ce; border-radius: 7px; background: #fff; width: 100%;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .seg label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #b9c2ce; border-radius: 99px; cursor: pointer; font-size: 14px; background: #fff; }
+  .seg input { accent-color: var(--accent); margin: 0; }
+  .seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .hidden { display: none !important; }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+  .warn { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 12px; border-radius: 6px; font-size: 14px; color: #5a3a00; }
+
+  .tool-row { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+  @media (max-width: 640px) { .tool-row { grid-template-columns: 1fr; } }
+  .btn { font: inherit; font-size: 14px; border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--navy); background: var(--navy); color: #fff; }
+  .btn:hover { background: var(--navy-2); }
+  .btn.ghost { background: #fff; color: var(--navy); }
+  .btn.ghost:hover { background: #eef2f7; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .btn.icon { padding: 6px 10px; background: #fff; color: #8a2a2a; border-color: #d8b9b9; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .tax-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tax-toolbar input { flex: 1 1 220px; }
+  .counter { font-size: 13px; color: var(--muted); margin-left: auto; }
+  details.cat { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fbfcfd; }
+  details.cat > summary { padding: 9px 12px; cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.cat > summary::-webkit-details-marker { display: none; }
+  details.cat > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.cat[open] > summary::before { transform: rotate(90deg); }
+  .cat-count { margin-left: auto; font-size: 12px; font-weight: 600; background: var(--accent); color: #fff; border-radius: 99px; padding: 0 8px; }
+  .cat-count:empty { display: none; }
+  .tasks { padding: 2px 14px 10px 34px; }
+  .tasks label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; cursor: pointer; font-size: 14.5px; }
+  .tasks input { margin-top: 4px; accent-color: var(--accent); }
+  mark { background: #ffe58a; padding: 0 1px; }
+
+  aside.out { position: sticky; top: 16px; }
+  @media (max-width: 980px) { aside.out { position: static; } }
+  .out .card { padding: 18px; }
+  #output { width: 100%; min-height: 380px; font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fbfcfd; white-space: pre-wrap; }
+  .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .out-head h2 { margin: 0; }
+  .issues { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+  .issues li { color: var(--warn); padding: 2px 0; }
+  .issues li::before { content: "• "; }
+  .toast { font-size: 13px; color: var(--accent); min-height: 18px; margin-top: 6px; }
+
+  .info details { border-top: 1px solid var(--line); padding: 8px 0; }
+  .info details:first-of-type { border-top: 0; }
+  .info summary { cursor: pointer; font-weight: 600; }
+  .info ul { margin: 8px 0 4px; padding-left: 20px; }
+  footer { color: var(--muted); font-size: 13px; padding: 0 20px 40px; }
+  footer .wrap { border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div>
+        <div class="brand"><span data-i18n="brand">Сумський державний університет · Факультет ЕлІТ</span><span class="badge-test" data-i18n="beta">тестова версія</span></div>
+        <h1 data-i18n="title">Генератор декларації про використання генеративного ШІ</h1>
+        <p class="lead" data-i18n="lead">Складіть декларацію за міжнародною таксономією GAIDeT (Generative AI Delegation Taxonomy): що саме ви доручали ШІ, якими інструментами користувалися і як перевіряли результат. Дані нікуди не надсилаються, бо все працює у вашому браузері.</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Мова інтерфейсу / Interface language">
+        <button type="button" data-lang="uk" aria-pressed="true">UA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div>
+    <!-- STEP 1 -->
+    <section class="card" id="step1">
+      <h2><span class="step">1</span><span data-i18n="s1">Робота та автор</span></h2>
+      <p class="hint" data-i18n="s1hint">Тип роботи визначає формулювання декларації. Для курсових і кваліфікаційних робіт з'являться додаткові поля для додатка у Word.</p>
+
+      <div class="grid2">
+        <label class="field">
+          <span data-i18n="workType">Тип роботи</span>
+          <select id="workType"></select>
+        </label>
+        <div class="field">
+          <span class="legend" data-i18n="authorship">Авторство</span>
+          <div class="seg">
+            <label><input type="radio" name="authorship" value="single" checked><span data-i18n="single">Один автор</span></label>
+            <label><input type="radio" name="authorship" value="team"><span data-i18n="team">Колектив авторів</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="singleBox" class="grid2">
+        <label class="field">
+          <span data-i18n="fullName">Прізвище, ім'я, по батькові</span>
+          <input type="text" id="authorName" data-i18n-ph="namePh" placeholder="напр., Коваленко Олена Петрівна" autocomplete="name">
+        </label>
+        <div class="field">
+          <span class="legend" data-i18n="gender">Форма дієслова в тексті</span>
+          <div class="seg">
+            <label><input type="radio" name="gender" value="m" checked><span data-i18n="masc">чоловічий рід</span></label>
+            <label><input type="radio" name="gender" value="f"><span data-i18n="fem">жіночий рід</span></label>
+          </div>
+          <small data-i18n="genderHint">Лише для українського тексту декларації.</small>
+        </div>
+      </div>
+
+      <div id="teamBox" class="hidden">
+        <label class="field">
+          <span data-i18n="authorsList">Автори (кожен з нового рядка)</span>
+          <textarea id="authorsList" rows="3" data-i18n-ph="authorsPh" placeholder="Коваленко О. П.&#10;Шевчук І. В."></textarea>
+        </label>
+      </div>
+
+      <label class="field">
+        <span data-i18n="topic">Назва (тема) роботи</span>
+        <input type="text" id="topic" data-i18n-ph="topicPh" placeholder="необов'язково для статей; обов'язково для кваліфікаційних робіт">
+      </label>
+
+      <div id="studentBox" class="hidden">
+        <div class="grid2">
+          <label class="field">
+            <span data-i18n="group">Академічна група</span>
+            <input type="text" id="group" placeholder="напр., ІН-21">
+          </label>
+          <label class="field">
+            <span data-i18n="program">Освітня програма</span>
+            <input type="text" id="program" list="programsList" data-i18n-ph="programPh" placeholder="почніть вводити назву">
+            <datalist id="programsList"></datalist>
+          </label>
+        </div>
+        <label class="field">
+          <span data-i18n="supervisor">Науковий керівник</span>
+          <input type="text" id="supervisor" list="supervisorsList" data-i18n-ph="supervisorPh" placeholder="напр., доц. Петренко П. П.">
+          <datalist id="supervisorsList"></datalist>
+          <small data-i18n="supervisorHint">У тестовій версії керівника вводять вручну. Список викладачів ЕлІТ буде додано.</small>
+        </label>
+      </div>
+
+      <div class="field" style="margin-top:6px">
+        <span class="legend" data-i18n="usedQ">Чи використовували ви генеративний ШІ під час підготовки роботи?</span>
+        <div class="seg">
+          <label><input type="radio" name="used" value="yes" checked><span data-i18n="yes">Так</span></label>
+          <label><input type="radio" name="used" value="no"><span data-i18n="no">Ні, не використовував(ла)</span></label>
+        </div>
+      </div>
+      <p id="noAiNote" class="note hidden" data-i18n="noAiNote">Буде сформовано заяву про невикористання генеративного ШІ. Кроки 2–4 можна пропустити.</p>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card ai-only" id="step2">
+      <h2><span class="step">2</span><span data-i18n="s2">Інструменти ШІ</span></h2>
+      <p class="hint" data-i18n="s2hint">Вкажіть сервіс і модель або версію так, як їх показує інтерфейс сервісу. Якщо інструментів кілька, додайте кожен окремим рядком.</p>
+      <div id="tools"></div>
+      <div class="row-actions" style="margin-top:6px">
+        <button type="button" class="btn ghost small" id="addTool" data-i18n="addTool">+ Додати інструмент</button>
+      </div>
+      <label class="field" style="margin-top:14px">
+        <span data-i18n="period">Період використання</span>
+        <input type="text" id="period" data-i18n-ph="periodPh" placeholder="напр., вересень–листопад 2026">
+        <small data-i18n="periodHint">Необов'язково, але корисно: моделі оновлюються, і дата допомагає зрозуміти, з якою версією ви працювали.</small>
+      </label>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card ai-only" id="step3">
+      <h2><span class="step">3</span><span data-i18n="s3">Делеговані завдання (GAIDeT)</span></h2>
+      <p class="hint" data-i18n="s3hint">Позначте лише те, що ви справді доручали ШІ. Таксономія фіксує, що саме було делеговано, але не визначає, чи допустиме таке використання у вашій роботі. Це вирішують правила СумДУ та ваш керівник.</p>
+      <div class="tax-toolbar">
+        <input type="text" id="taxSearch" data-i18n-ph="searchPh" placeholder="Пошук завдання…" aria-label="Пошук">
+        <button type="button" class="btn ghost small" id="expandAll" data-i18n="expandAll">Розгорнути всі</button>
+        <button type="button" class="btn ghost small" id="collapseAll" data-i18n="collapseAll">Згорнути всі</button>
+        <button type="button" class="btn ghost small" id="clearTasks" data-i18n="clearTasks">Очистити вибір</button>
+        <span class="counter" id="taskCounter"></span>
+      </div>
+      <div id="taxonomy"></div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card ai-only" id="step4">
+      <h2><span class="step">4</span><span data-i18n="s4">Додаткові відомості</span> <small style="font-weight:400;color:var(--muted);font-size:13px" data-i18n="optional">(необов'язково)</small></h2>
+      <p class="hint" data-i18n="s4hint">Ці відомості роблять декларацію змістовною: як саме ви працювали з ШІ і як перевіряли результат.</p>
+      <label class="field">
+        <span data-i18n="howUsed">Як використовувався ШІ (типові запити, підходи)</span>
+        <textarea id="howUsed" rows="2" data-i18n-ph="howUsedPh" placeholder="напр., просив(ла) запропонувати структуру розділу 1, потім переписував(ла) її самостійно"></textarea>
+      </label>
+      <label class="field">
+        <span data-i18n="verification">Як перевірялися результати ШІ</span>
+        <textarea id="verification" rows="2" data-i18n-ph="verificationPh" placeholder="напр., кожне джерело перевірено в Scopus / Google Scholar; код протестовано на контрольних даних"></textarea>
+      </label>
+      <label class="field">
+        <span data-i18n="limits">Обмеження та застереження</span>
+        <textarea id="limits" rows="2" data-i18n-ph="limitsPh" placeholder="напр., ШІ не мав доступу до первинних даних дослідження"></textarea>
+      </label>
+    </section>
+
+    <!-- INFO -->
+    <section class="card info">
+      <h2 style="margin-bottom:8px" data-i18n="infoTitle">Довідка</h2>
+      <details>
+        <summary data-i18n="i1q">Що таке GAIDeT?</summary>
+        <p data-i18n-html="i1a">GAIDeT (Generative AI Delegation Taxonomy) — таксономія завдань, які людина може делегувати генеративному ШІ в дослідженні та публікації: від генерування ідей до підтримки публікації. Вона дає змогу описати використання ШІ однаковою мовою для всіх. Джерело: Suchikova Y., Tsybuliak N., Teixeira da Silva J. A., Nazarovets S. (2026). <i>Accountability in Research</i>, 33(3). <a href="https://doi.org/10.1080/08989621.2025.2544331" target="_blank" rel="noopener">doi:10.1080/08989621.2025.2544331</a></p>
+      </details>
+      <details>
+        <summary data-i18n="i2q">Де розміщувати декларацію?</summary>
+        <p data-i18n="i2a">У статтях — окремим розділом перед списком літератури або там, де цього вимагає журнал (часто це розділ «Declaration of generative AI use»). У курсових і кваліфікаційних роботах — окремим додатком (кнопка «Додаток у Word»).</p>
+      </details>
+      <details>
+        <summary data-i18n="i3q">Чи робить декларація будь-яке використання ШІ допустимим?</summary>
+        <p data-i18n="i3a">Ні. Декларація лише прозоро описує, що було доручено ШІ. Чи допустиме таке використання, визначають правила академічної доброчесності СумДУ, вимоги журналу чи видавця та науковий керівник. Відповідальність за зміст роботи завжди несе автор.</p>
+      </details>
+      <details>
+        <summary data-i18n="i4q">Що з моїми даними?</summary>
+        <p data-i18n="i4a">Сторінка нічого не надсилає на сервер. Введені дані зберігаються лише у вашому браузері, щоб не загубитися після перезавантаження. Кнопка «Очистити форму» їх видаляє.</p>
+      </details>
+    </section>
+  </div>
+
+  <!-- OUTPUT -->
+  <aside class="out">
+    <section class="card">
+      <div class="out-head">
+        <h2><span class="step">5</span> <span data-i18n="s5">Готова декларація</span></h2>
+        <div class="seg" role="group" aria-label="Мова декларації">
+          <label><input type="radio" name="declLang" value="uk" checked>UA</label>
+          <label><input type="radio" name="declLang" value="en">EN</label>
+        </div>
+      </div>
+      <textarea id="output" readonly aria-label="Текст декларації"></textarea>
+      <ul class="issues" id="issues"></ul>
+      <div class="row-actions" style="margin-top:12px">
+        <button type="button" class="btn" id="copyBtn" data-i18n="copy">Копіювати</button>
+        <button type="button" class="btn ghost" id="txtBtn" data-i18n="txt">Завантажити .txt</button>
+        <button type="button" class="btn ghost" id="docxBtn" data-i18n="docx">Додаток у Word</button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="row-actions" style="margin-top:6px">
+        <button type="button" class="btn icon small" id="resetBtn" data-i18n="reset">Очистити форму</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n-html="footer">Тестова версія для СумДУ (факультет ЕлІТ). Таксономія GAIDeT © 2025 Y. Suchikova, N. Tsybuliak, J. A. Teixeira da Silva, S. Nazarovets, ліцензія MIT (<a href="https://github.com/panbibliotekar/gaidet-declaration" target="_blank" rel="noopener">джерело</a>).</span>
+  </div>
+</footer>
+
+<script>
+/* ===================== КОНФІГУРАЦІЯ ===================== */
+/* Списки для підказок. Заповніть — і вони з'являться у випадних списках. */
+const PROGRAMS = [
+  "Біомедична інженерія та роботизовані комплекси"
+];
+const SUPERVISORS = [
+  // "доц. Прізвище І. П.",
+];
+
+/* Типи робіт: uk — назва в списку, gen — родовий відмінок для тексту, en — англійською */
+const WORK_TYPES = [
+  { id: "article",   uk: "Наукова стаття",                      gen: "наукової статті",                       en: "Research article",                 enObj: "this article" },
+  { id: "abstracts", uk: "Тези доповіді",                       gen: "тез доповіді",                          en: "Conference abstract",              enObj: "this conference abstract" },
+  { id: "monograph", uk: "Монографія (розділ монографії)",      gen: "монографії (розділу монографії)",        en: "Monograph (chapter)",              enObj: "this monograph (chapter)" },
+  { id: "thesis",    uk: "Дисертація",                          gen: "дисертації",                            en: "Dissertation",                     enObj: "this dissertation" },
+  { id: "report",    uk: "Звіт про НДР",                        gen: "звіту про науково-дослідну роботу",      en: "Research report",                  enObj: "this research report" },
+  { id: "grant",     uk: "Грантова заявка",                     gen: "грантової заявки",                      en: "Grant application",                enObj: "this grant application" },
+  { id: "course",    uk: "Курсова робота (проєкт)",             gen: "курсової роботи (проєкту)",              en: "Course paper (project)",           enObj: "this course paper (project)", student: true },
+  { id: "bachelor",  uk: "Кваліфікаційна робота бакалавра",     gen: "кваліфікаційної роботи бакалавра",       en: "Bachelor's qualification thesis",  enObj: "this bachelor's qualification thesis", student: true },
+  { id: "master",    uk: "Кваліфікаційна робота магістра",      gen: "кваліфікаційної роботи магістра",        en: "Master's qualification thesis",    enObj: "this master's qualification thesis", student: true },
+  { id: "other",     uk: "Інша робота",                         gen: "роботи",                                en: "Other work",                       enObj: "this work" }
+];
+
+const SERVICES = [
+  { id: "chatgpt",    name: "ChatGPT (OpenAI)" },
+  { id: "claude",     name: "Claude (Anthropic)", models: ["Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Haiku 5.5", "Claude Fable 5.2"] },
+  { id: "gemini",     name: "Gemini (Google)" },
+  { id: "copilot",    name: "Microsoft Copilot" },
+  { id: "deepseek",   name: "DeepSeek" },
+  { id: "grok",       name: "Grok (xAI)" },
+  { id: "lechat",     name: "Le Chat (Mistral AI)" },
+  { id: "perplexity", name: "Perplexity" },
+  { id: "qwen",       name: "Qwen (Alibaba)" },
+  { id: "other",      name: "" }
+];
+
+/* Таксономія GAIDeT (джерело: github.com/panbibliotekar/gaidet-declaration, _data/terms.yml, MIT) */
+const TAXONOMY = [
+  { id: "conceptualization", uk: "Концептуалізація", en: "Conceptualization", terms: [
+    ["0000002", "Генерування ідей", "Idea generation"],
+    ["0000003", "Визначення мети дослідження", "Defining the research objective"],
+    ["0000004", "Формулювання дослідницьких питань і гіпотез", "Formulating research questions and hypotheses"],
+    ["0000005", "Оцінювання здійсненності та ризиків", "Feasibility assessment and risk evaluation"],
+    ["0000006", "Попереднє тестування гіпотез", "Preliminary hypothesis testing"] ]},
+  { id: "review", uk: "Огляд літератури", en: "Literature Review", terms: [
+    ["0000008", "Пошук і систематизація літератури", "Literature search and systematization"],
+    ["0000009", "Написання огляду літератури", "Writing the literature review"],
+    ["0000010", "Аналіз ринкових трендів та/або патентного середовища", "Analysis of market trends and/or patent environment"],
+    ["0000011", "Оцінювання новизни дослідження та виявлення прогалин", "Evaluation of the novelty of the research and identification of gaps"] ]},
+  { id: "methodology", uk: "Методологія", en: "Methodology", terms: [
+    ["0000013", "Дизайн дослідження", "Research design"],
+    ["0000014", "Розроблення експериментальних або дослідницьких протоколів", "Development of experimental or research protocols"],
+    ["0000015", "Вибір методів дослідження", "Selection of research methods"] ]},
+  { id: "software", uk: "Розроблення програмного забезпечення та автоматизація", en: "Software Development and Automation", terms: [
+    ["0000017", "Генерування коду", "Code generation"],
+    ["0000018", "Оптимізація коду", "Code optimization"],
+    ["0000019", "Автоматизація процесів", "Process automation"],
+    ["0000020", "Створення алгоритмів для аналізу даних", "Creation of algorithms for data analysis"] ]},
+  { id: "data", uk: "Керування даними", en: "Data Management", terms: [
+    ["0000022", "Збирання даних", "Data collection"],
+    ["0000023", "Валідація", "Validation"],
+    ["0000024", "Очищення даних", "Data cleaning"],
+    ["0000025", "Курація та організація даних", "Data curation and organization"],
+    ["0000026", "Аналіз даних", "Data analysis"],
+    ["0000027", "Візуалізація", "Visualization"],
+    ["0000028", "Перевірка відтворюваності", "Reproducibility testing"] ]},
+  { id: "writing", uk: "Написання й редагування", en: "Writing and Editing", terms: [
+    ["0000030", "Генерування тексту", "Text generation"],
+    ["0000031", "Вичитування та редагування", "Proofreading and editing"],
+    ["0000032", "Резюмування тексту", "Summarizing text"],
+    ["0000033", "Формулювання висновків", "Formulation of conclusions"],
+    ["0000034", "Адаптація та коригування емоційного тону", "Adapting and adjusting emotional tone"],
+    ["0000035", "Переклад", "Translation"],
+    ["0000036", "Реформатування", "Reformatting"],
+    ["0000037", "Підготовка пресрелізів та матеріалів для популяризації", "Preparation of press releases and outreach materials"] ]},
+  { id: "ethics", uk: "Етичний аналіз", en: "Ethics Review", terms: [
+    ["0000039", "Аналіз упередженості та потенційної дискримінації", "Bias analysis and potential discrimination assessment"],
+    ["0000040", "Аналіз етичних ризиків", "Ethical risk analysis"],
+    ["0000041", "Моніторинг дотримання етичних стандартів", "Monitoring compliance with ethical standards"],
+    ["0000042", "Моніторинг конфіденційності даних", "Data confidentiality monitoring"] ]},
+  { id: "supervision", uk: "Нагляд і керівництво", en: "Supervision", terms: [
+    ["0000044", "Оцінювання якості", "Quality assessment"],
+    ["0000045", "Виявлення трендів", "Trend identification"],
+    ["0000046", "Визначення обмежень", "Identification of limitations"],
+    ["0000047", "Рекомендації", "Recommendations"],
+    ["0000048", "Підтримка публікації", "Publication support"] ]}
+];
+
+const GAIDET_REF = "Suchikova Y., Tsybuliak N., Teixeira da Silva J. A., Nazarovets S. (2026). GAIDeT (Generative AI Delegation Taxonomy): A taxonomy for humans to delegate tasks to generative artificial intelligence in scientific research and publishing. Accountability in Research, 33(3). https://doi.org/10.1080/08989621.2025.2544331";
+
+/* ===================== ПЕРЕКЛАД ІНТЕРФЕЙСУ ===================== */
+const UI_EN = {
+  brand: "Sumy State University · Faculty of ELIT", beta: "beta",
+  title: "Generative AI Use Declaration Generator",
+  lead: "Build a declaration based on the international GAIDeT taxonomy (Generative AI Delegation Taxonomy): what you delegated to AI, which tools you used and how you verified the output. Nothing is sent anywhere — everything runs in your browser.",
+  s1: "Work and author", s1hint: "The work type shapes the wording. Course papers and qualification theses get extra fields for the Word appendix.",
+  workType: "Type of work", authorship: "Authorship", single: "Single author", team: "Group of authors",
+  fullName: "Full name", namePh: "e.g., Olena Kovalenko", gender: "Verb form (Ukrainian text)", masc: "masculine", fem: "feminine",
+  genderHint: "Only affects the Ukrainian declaration.", authorsList: "Authors (one per line)", authorsPh: "O. Kovalenko\nI. Shevchuk",
+  topic: "Title of the work", topicPh: "optional for articles; required for qualification theses",
+  group: "Academic group", program: "Educational programme", programPh: "start typing", supervisor: "Supervisor", supervisorPh: "e.g., Assoc. Prof. P. Petrenko",
+  supervisorHint: "Type the supervisor's name manually in this beta; a staff list will be added.",
+  usedQ: "Did you use generative AI while preparing the work?", yes: "Yes", no: "No, I did not",
+  noAiNote: "A statement of non-use will be generated. You can skip steps 2–4.",
+  s2: "AI tools", s2hint: "Name the service and model/version as shown in the service interface. Add one row per tool.",
+  addTool: "+ Add tool", period: "Period of use", periodPh: "e.g., September–November 2026",
+  periodHint: "Optional but useful: models change, and dates show which version you worked with.",
+  s3: "Delegated tasks (GAIDeT)", s3hint: "Tick only what you actually delegated to AI. The taxonomy records what was delegated — it does not decide whether that use was acceptable. SumDU rules and your supervisor decide that.",
+  searchPh: "Search tasks…", expandAll: "Expand all", collapseAll: "Collapse all", clearTasks: "Clear selection",
+  s4: "Additional details", optional: "(optional)", s4hint: "These details make the declaration meaningful: how you worked with AI and how you checked the output.",
+  howUsed: "How AI was used (typical prompts, approach)", howUsedPh: "e.g., asked for an outline of Chapter 1, then rewrote it myself",
+  verification: "How AI output was verified", verificationPh: "e.g., every reference checked in Scopus / Google Scholar; code tested on control data",
+  limits: "Limitations and caveats", limitsPh: "e.g., the AI had no access to primary research data",
+  infoTitle: "Help",
+  i1q: "What is GAIDeT?",
+  i1a: "GAIDeT (Generative AI Delegation Taxonomy) is a taxonomy of tasks a human may delegate to generative AI in research and publishing — from idea generation to publication support. It gives everyone a shared vocabulary for describing AI use. Source: Suchikova Y., Tsybuliak N., Teixeira da Silva J. A., Nazarovets S. (2026). <i>Accountability in Research</i>, 33(3). <a href=\"https://doi.org/10.1080/08989621.2025.2544331\" target=\"_blank\" rel=\"noopener\">doi:10.1080/08989621.2025.2544331</a>",
+  i2q: "Where should the declaration go?", i2a: "In articles: as a separate section before the references, or wherever the journal requires (often “Declaration of generative AI use”). In course papers and theses: as a separate appendix (the “Word appendix” button).",
+  i3q: "Does a declaration make any AI use acceptable?", i3a: "No. A declaration only discloses what was delegated. Whether that use is acceptable depends on SumDU academic integrity rules, journal or publisher requirements, and your supervisor. The author is always responsible for the content.",
+  i4q: "What about my data?", i4a: "The page sends nothing to a server. Your entries are kept only in your browser so they survive a reload; “Clear form” removes them.",
+  s5: "Your declaration", copy: "Copy", txt: "Download .txt", docx: "Word appendix", reset: "Clear form",
+  footer: "Beta version for Sumy State University (Faculty of ELIT). GAIDeT taxonomy © 2025 Y. Suchikova, N. Tsybuliak, J. A. Teixeira da Silva, S. Nazarovets, MIT License (<a href=\"https://github.com/panbibliotekar/gaidet-declaration\" target=\"_blank\" rel=\"noopener\">source</a>).",
+  servicePh: "Service", modelPh: "Model / version (e.g., Claude Opus 5.5)", otherService: "Other…", otherServicePh: "Service name",
+  remove: "Remove", selected: n => `Selected: ${n}`,
+  copied: "Copied to clipboard", downloaded: "File downloaded", resetConfirm: "Clear all fields?",
+  iss: { name: "Enter the author's name.", authors: "List the authors.", tools: "Add at least one AI tool.", tasks: "Select at least one delegated task.", topic: "Enter the title of the work.", supervisor: "Enter the supervisor.", group: "Enter the academic group.", program: "Enter the educational programme." }
+};
+const UI_UK_EXTRA = {
+  servicePh: "Сервіс", modelPh: "Модель / версія (напр., Claude Opus 5.5)", otherService: "Інший…", otherServicePh: "Назва сервісу",
+  remove: "Видалити", selected: n => `Обрано: ${n}`,
+  copied: "Скопійовано в буфер обміну", downloaded: "Файл завантажено", resetConfirm: "Очистити всі поля?",
+  iss: { name: "Вкажіть ПІБ автора.", authors: "Вкажіть авторів.", tools: "Додайте хоча б один інструмент ШІ.", tasks: "Позначте хоча б одне делеговане завдання.", topic: "Вкажіть тему роботи.", supervisor: "Вкажіть наукового керівника.", group: "Вкажіть академічну групу.", program: "Вкажіть освітню програму." }
+};
+const UI_UK = {}; // заповнюється з HTML під час завантаження
+
+/* ===================== СТАН ===================== */
+const STORE_KEY = "gaidet-sumdu-v1";
+let uiLang = "uk";
+const $ = id => document.getElementById(id);
+const t = key => (uiLang === "en" ? UI_EN[key] : (UI_UK[key] ?? UI_UK_EXTRA[key]));
+
+function radio(name) { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; }
+function setRadio(name, value) { const el = document.querySelector(`input[name="${name}"][value="${value}"]`); if (el) el.checked = true; }
+
+function readState() {
+  return {
+    workType: $("workType").value,
+    authorship: radio("authorship"),
+    authorName: $("authorName").value.trim(),
+    gender: radio("gender"),
+    authorsList: $("authorsList").value.split("\n").map(s => s.trim()).filter(Boolean),
+    topic: $("topic").value.trim(),
+    group: $("group").value.trim(),
+    program: $("program").value.trim(),
+    supervisor: $("supervisor").value.trim(),
+    used: radio("used") === "yes",
+    tools: [...document.querySelectorAll(".tool-row")].map(row => {
+      const sel = row.querySelector("select").value;
+      const custom = row.querySelector(".svc-other").value.trim();
+      const svc = SERVICES.find(s => s.id === sel);
+      return { service: sel, serviceName: sel === "other" ? custom : (svc ? svc.name : ""), custom, model: row.querySelector(".model").value.trim() };
+    }),
+    period: $("period").value.trim(),
+    tasks: [...document.querySelectorAll("#taxonomy input:checked")].map(cb => cb.value),
+    howUsed: $("howUsed").value.trim(),
+    verification: $("verification").value.trim(),
+    limits: $("limits").value.trim(),
+    declLang: radio("declLang"),
+    uiLang
+  };
+}
+
+/* ===================== ТЕКСТ ДЕКЛАРАЦІЇ ===================== */
+function endDot(s) { return s && !/[.!?…]$/.test(s) ? s + "." : s; }
+function lcFirst(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+function joinNames(list, lang) {
+  if (list.length <= 1) return list.join("");
+  const last = list[list.length - 1];
+  return list.slice(0, -1).join(", ") + (lang === "en" ? " and " : " та ") + last;
+}
+function toolsLine(tools) {
+  return tools.filter(x => x.serviceName || x.model).map(x => {
+    if (x.serviceName && x.model) return `${x.serviceName} — ${x.model}`;
+    return x.serviceName || x.model;
+  });
+}
+function groupedTasks(ids, lang) {
+  const out = [];
+  for (const cat of TAXONOMY) {
+    const picked = cat.terms.filter(tm => ids.includes(tm[0]));
+    if (!picked.length) continue;
+    const names = picked.map(tm => lang === "en" ? lcFirst(tm[2]) : lcFirst(tm[1]));
+    out.push({ cat: lang === "en" ? cat.en : cat.uk, names });
+  }
+  return out;
+}
+function todayStr() {
+  const d = new Date(); const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
+}
+
+/* Повертає { title, paragraphs: [{text, kind}] } — спільна основа для .txt і .docx */
+function buildDeclaration(s) {
+  const L = s.declLang;
+  const wt = WORK_TYPES.find(w => w.id === s.workType) || WORK_TYPES[0];
+  const team = s.authorship === "team";
+  const names = team ? s.authorsList : [s.authorName].filter(Boolean);
+  const nameStr = joinNames(names, L) || (L === "en" ? "[name]" : "[ПІБ]");
+  const f = s.gender === "f";
+  const P = [];
+  const add = (text, kind = "p") => P.push({ text, kind });
+
+  if (L === "uk") {
+    const title = s.used ? "Декларація про використання генеративного штучного інтелекту" : "Заява про невикористання генеративного штучного інтелекту";
+    const work = wt.gen + (s.topic ? ` на тему «${s.topic}»` : "");
+    if (!s.used) {
+      if (team) add(`Автори (${nameStr}) заявляють, що під час підготовки ${work} не використовували інструменти генеративного штучного інтелекту. Текст, дані, програмний код та інші результати роботи підготовлено авторами самостійно.`);
+      else add(`Я, ${nameStr}, заявляю, що під час підготовки ${work} не ${f ? "використовувала" : "використовував"} інструменти генеративного штучного інтелекту. Текст, дані, програмний код та інші результати роботи підготовлено мною самостійно.`);
+      return { title, paragraphs: P };
+    }
+    if (team) add(`Автори (${nameStr}) заявляють, що під час підготовки ${work} використовували інструменти генеративного штучного інтелекту (ГШІ).`);
+    else add(`Я, ${nameStr}, заявляю, що під час підготовки ${work} ${f ? "використовувала" : "використовував"} інструменти генеративного штучного інтелекту (ГШІ).`);
+    const tl = toolsLine(s.tools);
+    add(`Використані інструменти: ${tl.length ? tl.join("; ") : "[не вказано]"}.` + (s.period ? ` Період використання: ${s.period}.` : ""));
+    const g = groupedTasks(s.tasks, "uk");
+    add(`Відповідно до таксономії GAIDeT (Generative AI Delegation Taxonomy) інструментам ГШІ було делеговано такі завдання за ${team ? "повного контролю з боку авторів" : "мого повного контролю"}:`);
+    if (g.length) g.forEach(x => add(`${x.cat}: ${x.names.join("; ")}.`, "li"));
+    else add("[завдання не обрано]", "li");
+    if (s.howUsed || s.verification || s.limits) {
+      if (s.howUsed) add(`Характер використання: ${endDot(s.howUsed)}`);
+      if (s.verification) add(`Перевірка результатів: ${endDot(s.verification)}`);
+      if (s.limits) add(`Обмеження та застереження: ${endDot(s.limits)}`);
+    }
+    if (team) add("Усі результати, отримані за допомогою ГШІ, автори перевірили та критично опрацювали. Повну відповідальність за зміст роботи несуть автори. Інструменти ГШІ не є авторами роботи й не несуть відповідальності за її зміст.");
+    else add(`Усі результати, отримані за допомогою ГШІ, я ${f ? "перевірила" : "перевірив"} та критично ${f ? "опрацювала" : "опрацював"}. Повну відповідальність за зміст роботи несу я. Інструменти ГШІ не є авторами роботи й не несуть відповідальності за її зміст.`);
+    add(`Таксономія: ${GAIDET_REF}`, "ref");
+    return { title, paragraphs: P };
+  }
+
+  // English
+  const title = s.used ? "Declaration of Generative AI Use" : "Statement of Non-Use of Generative AI";
+  const work = wt.enObj + (s.topic ? ` entitled “${s.topic}”` : "");
+  if (!s.used) {
+    if (team) add(`The authors (${nameStr}) declare that no generative artificial intelligence tools were used in the preparation of ${work}. All text, data, code and other results were produced by the authors.`);
+    else add(`I, ${nameStr}, declare that I did not use generative artificial intelligence tools in the preparation of ${work}. All text, data, code and other results were produced by me.`);
+    return { title, paragraphs: P };
+  }
+  if (team) add(`The authors (${nameStr}) declare that generative artificial intelligence (GAI) tools were used in the preparation of ${work}.`);
+  else add(`I, ${nameStr}, declare that I used generative artificial intelligence (GAI) tools in the preparation of ${work}.`);
+  const tl = toolsLine(s.tools);
+  add(`Tools used: ${tl.length ? tl.join("; ") : "[not specified]"}.` + (s.period ? ` Period of use: ${s.period}.` : ""));
+  const g = groupedTasks(s.tasks, "en");
+  add(`In accordance with the GAIDeT taxonomy (Generative AI Delegation Taxonomy), the following tasks were delegated to GAI tools under ${team ? "the authors'" : "my"} full supervision:`);
+  if (g.length) g.forEach(x => add(`${x.cat}: ${x.names.join("; ")}.`, "li"));
+  else add("[no tasks selected]", "li");
+  if (s.howUsed) add(`Nature of use: ${endDot(s.howUsed)}`);
+  if (s.verification) add(`Verification of outputs: ${endDot(s.verification)}`);
+  if (s.limits) add(`Limitations and caveats: ${endDot(s.limits)}`);
+  if (team) add("All outputs generated with GAI were checked and critically revised by the authors. The authors bear full responsibility for the content of the work. GAI tools are not authors of the work and bear no responsibility for its content.");
+  else add("All outputs generated with GAI were checked and critically revised by me. I bear full responsibility for the content of the work. GAI tools are not authors of the work and bear no responsibility for its content.");
+  add(`Taxonomy: ${GAIDET_REF}`, "ref");
+  return { title, paragraphs: P };
+}
+
+function declarationText(s) {
+  const d = buildDeclaration(s);
+  const lines = [d.title.toUpperCase(), ""];
+  let prevLi = false;
+  for (const p of d.paragraphs) {
+    if (p.kind === "li") { lines.push("– " + p.text); prevLi = true; continue; }
+    if (prevLi) { lines.push(""); prevLi = false; }
+    lines.push(p.text, "");
+  }
+  return lines.join("\n").trim() + "\n";
+}
+
+function issues(s) {
+  const I = t("iss"); const out = [];
+  const wt = WORK_TYPES.find(w => w.id === s.workType);
+  if (s.authorship === "team" ? !s.authorsList.length : !s.authorName) out.push(s.authorship === "team" ? I.authors : I.name);
+  if (wt && wt.student) {
+    if (!s.topic) out.push(I.topic);
+    if (!s.group) out.push(I.group);
+    if (!s.program) out.push(I.program);
+    if (!s.supervisor) out.push(I.supervisor);
+  }
+  if (s.used) {
+    if (!toolsLine(s.tools).length) out.push(I.tools);
+    if (!s.tasks.length) out.push(I.tasks);
+  }
+  return out;
+}
+
+/* ===================== WORD (.docx) БЕЗ БІБЛІОТЕК ===================== */
+const CRC_TABLE = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) { // files: [{name, data: Uint8Array}] — ZIP без стиснення
+  const enc = new TextEncoder(); const chunks = []; const central = []; let offset = 0;
+  const u16 = v => [v & 0xFF, (v >>> 8) & 0xFF];
+  const u32 = v => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+  for (const f of files) {
+    const nm = enc.encode(f.name); const crc = crc32(f.data); const sz = f.data.length;
+    const local = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0)]);
+    chunks.push(local, nm, f.data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), nm);
+    offset += local.length + nm.length + sz;
+  }
+  const cdSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+  return new Blob([...chunks, ...central, end], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+function shortName(full) {
+  const w = String(full || "").trim().split(/\s+/).filter(Boolean);
+  if (w.length === 3 && !/\./.test(full) && !/^(доц|проф|ст|викл|асист)/i.test(w[0])) return `${w[1]} ${w[0].toUpperCase()}`;
+  return String(full || "");
+}
+function xmlEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function docxParagraph(text, o = {}) {
+  const jc = o.align || "both";
+  const ind = o.noIndent ? `<w:ind w:firstLine="0"/>` : (o.hanging ? `<w:ind w:left="709" w:hanging="284"/>` : `<w:ind w:firstLine="709"/>`);
+  const rpr = `<w:rPr>${o.bold ? "<w:b/>" : ""}${o.size ? `<w:sz w:val="${o.size}"/><w:szCs w:val="${o.size}"/>` : ""}</w:rPr>`;
+  const runs = String(text).split("\n").map((ln, i) => `${i ? "<w:r><w:br/></w:r>" : ""}<w:r>${rpr}<w:t xml:space="preserve">${xmlEsc(ln)}</w:t></w:r>`).join("");
+  const sp = (o.after != null || o.before != null || o.line) ? `<w:spacing${o.before != null ? ` w:before="${o.before}"` : ""}${o.after != null ? ` w:after="${o.after}"` : ""}${o.line ? ` w:line="${o.line}" w:lineRule="auto"` : ""}/>` : "";
+  return `<w:p><w:pPr>${o.keepNext ? "<w:keepNext/>" : ""}${sp}${ind}<w:jc w:val="${jc}"/></w:pPr>${runs}</w:p>`;
+}
+
+function buildDocx(s) {
+  const d = buildDeclaration(s);
+  const L = s.declLang; const wt = WORK_TYPES.find(w => w.id === s.workType) || WORK_TYPES[0];
+  const team = s.authorship === "team";
+  const nameStr = team ? s.authorsList.join(", ") : s.authorName;
+  const body = [];
+  if (wt.student) body.push(docxParagraph(L === "en" ? "APPENDIX __" : "ДОДАТОК __", { align: "center", noIndent: true, bold: true }));
+  body.push(docxParagraph(d.title.toUpperCase(), { align: "center", noIndent: true, bold: true, after: 240 }));
+  if (wt.student) {
+    const rows = L === "en"
+      ? [["Student", nameStr], ["Academic group", s.group], ["Educational programme", s.program], ["Title of the work", s.topic], ["Supervisor", s.supervisor]]
+      : [["Здобувач(ка)", nameStr], ["Академічна група", s.group], ["Освітня програма", s.program], ["Тема роботи", s.topic], ["Науковий керівник", s.supervisor]];
+    rows.forEach(([k, v], i) => body.push(docxParagraph(`${k}: ${v || "____________________"}`, { noIndent: true, align: "left", after: i === rows.length - 1 ? 200 : null })));
+  }
+  for (const p of d.paragraphs) {
+    if (p.kind === "li") body.push(docxParagraph("– " + p.text, { hanging: true }));
+    else if (p.kind === "ref") body.push(docxParagraph(p.text, { size: 24, line: 240, before: 120 }));
+    else body.push(docxParagraph(p.text));
+  }
+  const line = "____________________";
+  const tabs = `<w:pPr><w:tabs><w:tab w:val="left" w:pos="3119"/><w:tab w:val="left" w:pos="6237"/></w:tabs>`;
+  const sig = (label, who, first) => docxParagraph(`${label}\t${line}\t${shortName(who)}`, { noIndent: true, align: "left", keepNext: true, before: first ? 360 : null }).replace("<w:pPr>", tabs);
+  if (wt.student) {
+    body.push(sig(L === "en" ? "Student" : "Здобувач(ка)", team ? "" : s.authorName, true));
+    body.push(sig(L === "en" ? "Supervisor" : "Науковий керівник", s.supervisor, false));
+  } else {
+    body.push(docxParagraph((L === "en" ? "Signature(s): " : "Підпис(и): ") + line, { noIndent: true, align: "left", keepNext: true, before: 360 }));
+  }
+  body.push(docxParagraph((L === "en" ? "Date: " : "Дата: ") + todayStr(), { noIndent: true, align: "left" }));
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="567" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="${L === "en" ? "en-GB" : "uk-UA"}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const enc = new TextEncoder();
+  return zipStore([
+    { name: "[Content_Types].xml", data: enc.encode(contentTypes) },
+    { name: "_rels/.rels", data: enc.encode(rels) },
+    { name: "word/document.xml", data: enc.encode(documentXml) },
+    { name: "word/_rels/document.xml.rels", data: enc.encode(docRels) },
+    { name: "word/styles.xml", data: enc.encode(stylesXml) }
+  ]);
+}
+
+/* ===================== ІНТЕРФЕЙС ===================== */
+function fillSelect() {
+  const sel = $("workType"); const cur = sel.value;
+  sel.innerHTML = WORK_TYPES.map(w => `<option value="${w.id}">${uiLang === "en" ? w.en : w.uk}</option>`).join("");
+  if (cur) sel.value = cur;
+  $("programsList").innerHTML = PROGRAMS.map(p => `<option value="${xmlEsc(p)}">`).join("");
+  $("supervisorsList").innerHTML = SUPERVISORS.map(p => `<option value="${xmlEsc(p)}">`).join("");
+}
+
+function addToolRow(data = {}) {
+  const row = document.createElement("div"); row.className = "tool-row";
+  const opts = SERVICES.map(s => `<option value="${s.id}">${s.id === "other" ? t("otherService") : s.name}</option>`).join("");
+  row.innerHTML = `
+    <div><select aria-label="${t("servicePh")}"><option value="">${t("servicePh")}…</option>${opts}</select>
+      <input type="text" class="svc-other hidden" placeholder="${t("otherServicePh")}" style="margin-top:6px"></div>
+    <div><input type="text" class="model" placeholder="${t("modelPh")}"><datalist></datalist></div>
+    <button type="button" class="btn icon" title="${t("remove")}" aria-label="${t("remove")}">✕</button>`;
+  const sel = row.querySelector("select"), other = row.querySelector(".svc-other"), model = row.querySelector(".model"), dl = row.querySelector("datalist");
+  const dlId = "dl" + Math.random().toString(36).slice(2, 8); dl.id = dlId; model.setAttribute("list", dlId);
+  const sync = () => {
+    other.classList.toggle("hidden", sel.value !== "other");
+    const svc = SERVICES.find(s => s.id === sel.value);
+    dl.innerHTML = (svc && svc.models ? svc.models : []).map(m => `<option value="${m}">`).join("");
+  };
+  sel.addEventListener("change", () => { sync(); update(); });
+  row.querySelector("button").addEventListener("click", () => { row.remove(); if (!document.querySelector(".tool-row")) addToolRow(); update(); });
+  $("tools").appendChild(row);
+  if (data.service) sel.value = data.service;
+  if (data.custom) other.value = data.custom;
+  if (data.model) model.value = data.model;
+  sync();
+}
+
+function renderTaxonomy(selected = []) {
+  const box = $("taxonomy"); const openIds = new Set([...box.querySelectorAll("details[open]")].map(d => d.dataset.cat));
+  const first = !box.children.length;
+  box.innerHTML = TAXONOMY.map((c, i) => `
+    <details class="cat" data-cat="${c.id}" ${(first && i === 0) || openIds.has(c.id) ? "open" : ""}>
+      <summary><span class="cat-name">${uiLang === "en" ? c.en : c.uk}</span><span class="cat-count"></span></summary>
+      <div class="tasks">${c.terms.map(tm => `
+        <label data-text="${xmlEsc((tm[1] + " " + tm[2]).toLowerCase())}"><input type="checkbox" value="${tm[0]}" ${selected.includes(tm[0]) ? "checked" : ""}><span class="tl">${uiLang === "en" ? tm[2] : tm[1]}</span></label>`).join("")}
+      </div>
+    </details>`).join("");
+  applySearch();
+}
+
+function applySearch() {
+  const q = $("taxSearch").value.trim().toLowerCase();
+  document.querySelectorAll("details.cat").forEach(d => {
+    let hits = 0;
+    d.querySelectorAll(".tasks label").forEach(l => {
+      const span = l.querySelector(".tl"); const raw = span.textContent;
+      const match = !q || l.dataset.text.includes(q);
+      l.classList.toggle("hidden", !match);
+      if (match) hits++;
+      if (q && match) {
+        const idx = raw.toLowerCase().indexOf(q);
+        span.innerHTML = idx >= 0 ? xmlEsc(raw.slice(0, idx)) + "<mark>" + xmlEsc(raw.slice(idx, idx + q.length)) + "</mark>" + xmlEsc(raw.slice(idx + q.length)) : xmlEsc(raw);
+      } else span.textContent = raw;
+    });
+    d.classList.toggle("hidden", q && !hits);
+    if (q && hits) d.open = true;
+  });
+}
+
+function updateCounts() {
+  let total = 0;
+  document.querySelectorAll("details.cat").forEach(d => {
+    const n = d.querySelectorAll("input:checked").length; total += n;
+    d.querySelector(".cat-count").textContent = n ? String(n) : "";
+  });
+  $("taskCounter").textContent = t("selected")(total);
+}
+
+function applyUiLang() {
+  document.documentElement.lang = uiLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; const v = uiLang === "en" ? UI_EN[k] : UI_UK[k]; if (v != null) el.textContent = v; });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { const k = el.dataset.i18nHtml; const v = uiLang === "en" ? UI_EN[k] : UI_UK[k]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { const k = el.dataset.i18nPh; const v = uiLang === "en" ? UI_EN[k] : UI_UK[k]; if (v != null) el.placeholder = v; });
+  document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === uiLang)));
+  document.title = uiLang === "en" ? "GAIDeT AI Declaration Generator · SumDU" : "Генератор декларації ШІ (GAIDeT) · СумДУ";
+  const s = readState();
+  fillSelect();
+  $("tools").innerHTML = ""; (s.tools.length ? s.tools : [{}]).forEach(addToolRow);
+  renderTaxonomy(s.tasks);
+}
+
+function update() {
+  const s = readState();
+  const wt = WORK_TYPES.find(w => w.id === s.workType);
+  $("singleBox").classList.toggle("hidden", s.authorship !== "single");
+  $("teamBox").classList.toggle("hidden", s.authorship !== "team");
+  $("studentBox").classList.toggle("hidden", !(wt && wt.student));
+  $("noAiNote").classList.toggle("hidden", s.used);
+  document.querySelectorAll(".ai-only").forEach(el => el.classList.toggle("hidden", !s.used));
+  updateCounts();
+  $("output").value = declarationText(s);
+  $("issues").innerHTML = issues(s).map(x => `<li>${xmlEsc(x)}</li>`).join("");
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+function restore() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {}
+  if (!s) return null;
+  if (s.workType) $("workType").value = s.workType;
+  setRadio("authorship", s.authorship); setRadio("gender", s.gender); setRadio("used", s.used ? "yes" : "no"); setRadio("declLang", s.declLang);
+  ["authorName", "topic", "group", "program", "supervisor", "period", "howUsed", "verification", "limits"].forEach(k => { if (s[k] != null) $(k).value = s[k]; });
+  $("authorsList").value = (s.authorsList || []).join("\n");
+  return s;
+}
+
+function toast(msg) { $("toast").textContent = msg; clearTimeout(toast._t); toast._t = setTimeout(() => $("toast").textContent = "", 2500); }
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function fileBase(s) {
+  const who = (s.authorship === "team" ? (s.authorsList[0] || "") : s.authorName).split(/\s+/)[0] || "author";
+  return `GAIDeT_${who.replace(/[^\p{L}\p{N}_-]/gu, "")}_${s.declLang}`;
+}
+
+/* ===================== СТАРТ ===================== */
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-i18n]").forEach(el => UI_UK[el.dataset.i18n] = el.textContent);
+  document.querySelectorAll("[data-i18n-html]").forEach(el => UI_UK[el.dataset.i18nHtml] = el.innerHTML);
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => UI_UK[el.dataset.i18nPh] = el.placeholder);
+
+  fillSelect();
+  const saved = restore();
+  if (saved && saved.uiLang === "en") uiLang = "en";
+  (saved && saved.tools && saved.tools.length ? saved.tools : [{}]).forEach(addToolRow);
+  renderTaxonomy(saved ? saved.tasks || [] : []);
+  if (uiLang === "en") applyUiLang();
+  update();
+
+  document.body.addEventListener("input", e => { if (e.target.id === "taxSearch") { applySearch(); return; } if (e.target.closest("main")) update(); });
+  document.body.addEventListener("change", e => { if (e.target.closest("main")) update(); });
+  document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => { uiLang = b.dataset.lang; applyUiLang(); update(); }));
+  $("addTool").addEventListener("click", () => { addToolRow(); update(); });
+  $("expandAll").addEventListener("click", () => document.querySelectorAll("details.cat").forEach(d => d.open = true));
+  $("collapseAll").addEventListener("click", () => document.querySelectorAll("details.cat").forEach(d => d.open = false));
+  $("clearTasks").addEventListener("click", () => { document.querySelectorAll("#taxonomy input:checked").forEach(c => c.checked = false); update(); });
+  $("copyBtn").addEventListener("click", async () => {
+    const txt = $("output").value;
+    try { await navigator.clipboard.writeText(txt); } catch (e) { $("output").select(); document.execCommand("copy"); }
+    toast(t("copied"));
+  });
+  $("txtBtn").addEventListener("click", () => { const s = readState(); download(new Blob([$("output").value], { type: "text/plain;charset=utf-8" }), fileBase(s) + ".txt"); toast(t("downloaded")); });
+  $("docxBtn").addEventListener("click", () => { const s = readState(); download(buildDocx(s), fileBase(s) + ".docx"); toast(t("downloaded")); });
+  $("resetBtn").addEventListener("click", () => {
+    if (!confirm(t("resetConfirm"))) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.reload();
+  });
+});
+</script>
+</body>
+</html>
