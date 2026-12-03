@@ -24,18 +24,6 @@
 - `WORK_TYPES` — типи робіт і їхні відмінкові форми;
 - `SERVICES` — сервіси ШІ та підказки моделей.
 
-## Що доробити
-
-- [ ] Список викладачів ЕлІТ (а згодом СумДУ) для поля «Науковий керівник».
-- [ ] Повний перелік освітніх програм.
-- [ ] Звірити оформлення Word-додатка з методичними вимогами СумДУ до кваліфікаційних робіт.
-- [ ] Додати посилання на нормативні документи СумДУ щодо використання ШІ та академічної доброчесності.
-- [ ] Фірмовий стиль СумДУ (логотип, кольори).
-
-## Публікація
-
-GitHub → **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**. Сайт буде доступний за адресою `https://uzvolk-sumy.github.io/gaidet/`.
-
 ## Джерела та ліцензія
 
 Таксономія GAIDeT: Suchikova Y., Tsybuliak N., Teixeira da Silva J. A., Nazarovets S. (2026). GAIDeT (Generative AI Delegation Taxonomy): A taxonomy for humans to delegate tasks to generative artificial intelligence in scientific research and publishing. *Accountability in Research*, 33(3). https://doi.org/10.1080/08989621.2025.2544331
